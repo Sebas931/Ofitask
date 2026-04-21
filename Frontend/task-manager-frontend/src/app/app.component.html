@@ -1,0 +1,20 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon">✓</span>
+    <span class="brand-name">OfiTask</span>
+  </div>
+  <ul class="navbar-links">
+    <li>
+      <a routerLink="/tareas" routerLinkActive="active" [routerLinkActiveOptions]="{exact:false}">
+        Tareas
+      </a>
+    </li>
+    <li>
+      <a routerLink="/resumen" routerLinkActive="active">
+        Dashboard
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<router-outlet />

@@ -1,0 +1,90 @@
+<div class="page-container">
+  <div class="form-header">
+    <a routerLink="/tareas" class="btn btn-ghost btn-sm">← Volver</a>
+    <h1 class="page-title">{{ isEdit ? 'Editar tarea' : 'Nueva tarea' }}</h1>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-wrapper">Cargando...</div>
+  }
+
+  @if (!loading) {
+    <div class="card">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="form-group">
+          <label>Título *</label>
+          <input formControlName="titulo" placeholder="Describe brevemente la tarea"
+            [class.invalid]="isInvalid('titulo')" />
+          @if (isInvalid('titulo')) {
+            <span class="error-msg">
+              {{ f['titulo'].errors?.['required'] ? 'El título es obligatorio.' : 'Máximo 200 caracteres.' }}
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea formControlName="descripcion" placeholder="Detalles adicionales (opcional)"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Estado *</label>
+            <select formControlName="estado">
+              @for (op of estadoOpciones; track op) {
+                <option [value]="op">{{ estadoLabel(op) }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Prioridad *</label>
+            <select formControlName="prioridad">
+              @for (op of prioridadOpciones; track op) {
+                <option [value]="op">{{ op }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Responsable *</label>
+            <input formControlName="responsable" placeholder="Nombre del responsable"
+              [class.invalid]="isInvalid('responsable')" />
+            @if (isInvalid('responsable')) {
+              <span class="error-msg">El responsable es obligatorio.</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Fecha estimada de cierre</label>
+            <input type="date" formControlName="fechaEstimadaCierre" />
+          </div>
+        </div>
+
+        @if (isEdit) {
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="activa" />
+              Tarea activa
+            </label>
+          </div>
+        }
+
+        <div class="form-actions">
+          <a routerLink="/tareas" class="btn btn-ghost">Cancelar</a>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            {{ saving ? 'Guardando...' : (isEdit ? 'Guardar cambios' : 'Crear tarea') }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  }
+</div>

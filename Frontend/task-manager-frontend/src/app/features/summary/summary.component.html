@@ -1,0 +1,108 @@
+<div class="page-container">
+
+  <div class="summary-header">
+    <h1 class="page-title">Dashboard</h1>
+    <a routerLink="/tareas" class="btn btn-ghost btn-sm">Ver tablero</a>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-wrapper">Cargando resumen...</div>
+  }
+
+  @if (!loading && summary) {
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card kpi-total">
+        <span class="kpi-number">{{ summary.totalTareas }}</span>
+        <span class="kpi-label">Tareas activas</span>
+      </div>
+      @for (item of estadoEntries(); track item.key) {
+        <div class="kpi-card">
+          <span class="kpi-number kpi-small"
+            [style.color]="estadoInfo(item.key).color">{{ item.val }}</span>
+          <span class="kpi-label">{{ estadoInfo(item.key).label }}</span>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill"
+              [style.width.%]="porcentaje(item.val)"
+              [style.background]="estadoInfo(item.key).color">
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+
+      <div class="card chart-card">
+        <h2 class="section-title">Tendencia de creacion (ultimos 30 dias)</h2>
+        <div class="chart-wrapper">
+          <canvas id="tendenciaChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <h2 class="section-title">Distribucion por estado</h2>
+        <div class="chart-wrapper chart-wrapper-donut">
+          <canvas id="estadoChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-grid">
+
+      <div class="card">
+        <h2 class="section-title">Detalle por estado</h2>
+        <div class="metric-list">
+          @for (item of estadoEntries(); track item.key) {
+            <div class="metric-item">
+              <div class="metric-info">
+                <span class="metric-dot" [style.background]="estadoInfo(item.key).color"></span>
+                <span class="metric-label">{{ estadoInfo(item.key).label }}</span>
+                <span class="metric-count">{{ item.val }}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill"
+                  [style.width.%]="porcentaje(item.val)"
+                  [style.background]="estadoInfo(item.key).color">
+                </div>
+              </div>
+              <span class="metric-pct">{{ porcentaje(item.val) }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Detalle por prioridad</h2>
+        <div class="metric-list">
+          @for (item of prioridadEntries(); track item.key) {
+            <div class="metric-item">
+              <div class="metric-info">
+                <span class="metric-dot" [style.background]="prioridadInfo(item.key).color"></span>
+                <span class="metric-label">{{ prioridadInfo(item.key).label }}</span>
+                <span class="metric-count">{{ item.val }}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill"
+                  [style.width.%]="porcentaje(item.val)"
+                  [style.background]="prioridadInfo(item.key).color">
+                </div>
+              </div>
+              <span class="metric-pct">{{ porcentaje(item.val) }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

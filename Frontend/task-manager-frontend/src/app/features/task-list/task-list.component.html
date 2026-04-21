@@ -1,0 +1,107 @@
+<div class="page-container">
+
+  <div class="board-header">
+    <div>
+      <h1 class="page-title">Tablero de Tareas</h1>
+      <p class="page-subtitle">{{ totalFiltradas }} tarea(s) encontrada(s)</p>
+    </div>
+    <a routerLink="/tareas/nueva" class="btn btn-primary">+ Nueva tarea</a>
+  </div>
+
+  <div class="filtros-bar card">
+    <div class="filtros-row">
+      <div class="form-group filtro-item">
+        <label>Responsable</label>
+        <input
+          type="text"
+          placeholder="Buscar por responsable..."
+          [(ngModel)]="filtroResponsable"
+          (ngModelChange)="aplicarFiltros()">
+      </div>
+      <div class="form-group filtro-item">
+        <label>Cierre desde</label>
+        <input
+          type="date"
+          [(ngModel)]="filtroFechaDesde"
+          (ngModelChange)="aplicarFiltros()">
+      </div>
+      <div class="form-group filtro-item">
+        <label>Cierre hasta</label>
+        <input
+          type="date"
+          [(ngModel)]="filtroFechaHasta"
+          (ngModelChange)="aplicarFiltros()">
+      </div>
+      <button class="btn btn-ghost btn-sm filtro-limpiar" (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-wrapper"><span>Cargando tablero...</span></div>
+  }
+
+  @if (!loading) {
+    <div class="kanban-board">
+      @for (col of columnas; track col.estado) {
+        <div class="kanban-col">
+          <div class="kanban-col-header" [class]="'col-header-' + col.estado.toLowerCase()">
+            <span class="col-label">{{ col.label }}</span>
+            <span class="col-count">{{ col.tareas.length }}</span>
+          </div>
+
+          <div
+            class="kanban-drop-zone"
+            cdkDropList
+            [id]="col.estado"
+            [cdkDropListData]="col.tareas"
+            [cdkDropListConnectedTo]="dropListIds"
+            (cdkDropListDropped)="onDrop($event, col.estado)">
+
+            @if (col.tareas.length === 0) {
+              <div class="col-empty">Sin tareas</div>
+            }
+
+            @for (task of col.tareas; track task.id) {
+              <div class="task-card" cdkDrag [cdkDragData]="task">
+                <div class="task-drag-handle" cdkDragHandle>
+                  <span class="drag-dots">&#8942;&#8942;</span>
+                </div>
+
+                <div class="task-card-body">
+                  <div class="task-card-header">
+                    <span [class]="badgePrioridad(task.prioridad)">{{ task.prioridad }}</span>
+                    <a [routerLink]="['/tareas', task.id, 'editar']" class="btn btn-ghost btn-sm">Editar</a>
+                  </div>
+
+                  <p class="task-titulo">{{ task.titulo }}</p>
+
+                  @if (task.descripcion) {
+                    <p class="task-descripcion">{{ task.descripcion }}</p>
+                  }
+
+                  <div class="task-card-footer">
+                    <span class="task-meta">{{ task.responsable }}</span>
+                    @if (task.fechaEstimadaCierre) {
+                      <span
+                        class="task-meta task-fecha"
+                        [class.vencida]="col.estado !== 'Completada' && estaVencida(task.fechaEstimadaCierre)">
+                        {{ task.fechaEstimadaCierre | date:'dd/MM/yyyy' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</div>
